@@ -78,8 +78,7 @@ class UserControllerSecurityTest {
     UserResponseDto dto =
         new UserResponseDto(
             userUuid,
-            "855",
-            "12345678",
+            "john@example.com",
             "John Doe",
             LocalDate.of(1998, 5, 15),
             true,
@@ -133,7 +132,7 @@ class UserControllerSecurityTest {
   }
 
   @Test
-  void createUser_rejectsSqlInjectionInPhoneFields() throws Exception {
+  void createUser_rejectsInvalidEmail() throws Exception {
     String token = mockAuthenticatedSystemUser();
 
     mockMvc
@@ -141,8 +140,7 @@ class UserControllerSecurityTest {
             post("/api/v1/system/users")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    "{\"phoneCode\":\"855\",\"phoneNumber\":\"123' OR 1=1\",\"password\":\"secret123\"}"))
+                .content("{\"email\":\"not-an-email\",\"password\":\"secret123\"}"))
         .andExpect(status().isBadRequest());
   }
 
@@ -158,8 +156,7 @@ class UserControllerSecurityTest {
                 .content(
                     """
                     {
-                      "phoneCode": "855",
-                      "phoneNumber": "12345678",
+                      "email": "user@example.com",
                       "password": "secret123",
                       "name": "ab"
                     }
@@ -174,8 +171,7 @@ class UserControllerSecurityTest {
                 .content(
                     """
                     {
-                      "phoneCode": "855",
-                      "phoneNumber": "12345678",
+                      "email": "user@example.com",
                       "password": "secret123",
                       "name": "%s"
                     }
@@ -197,8 +193,7 @@ class UserControllerSecurityTest {
                 .content(
                     """
                     {
-                      "phoneCode": "855",
-                      "phoneNumber": "12345678",
+                      "email": "user@example.com",
                       "name": "ab"
                     }
                     """))
@@ -212,8 +207,7 @@ class UserControllerSecurityTest {
                 .content(
                     """
                     {
-                      "phoneCode": "855",
-                      "phoneNumber": "12345678",
+                      "email": "user@example.com",
                       "name": "%s"
                     }
                     """

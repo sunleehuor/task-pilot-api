@@ -55,9 +55,9 @@ class UserServiceTest {
   void createUser_hashesPasswordAndReturnsCreatedResponse() {
     UserCreateRequestDto request =
         new UserCreateRequestDto(
-            "855", "12345678", "secret123", "John Doe", LocalDate.of(1998, 5, 15));
+            "User@Example.com", "secret123", "John Doe", LocalDate.of(1998, 5, 15));
     UUID uuid = UUID.randomUUID();
-    when(userRepository.existsByPhoneCodeAndPhoneNumber("855", "12345678")).thenReturn(false);
+    when(userRepository.existsByEmailIgnoreCase("user@example.com")).thenReturn(false);
     when(hashService.hash("secret123")).thenReturn("hashed-pw");
     when(messageService.get("user.created")).thenReturn("User created successfully");
     when(userRepository.save(any(User.class)))
@@ -75,33 +75,32 @@ class UserServiceTest {
 
     assertThat(response.status()).isEqualTo(201);
     assertThat(response.data().uuid()).isEqualTo(uuid);
-    assertThat(response.data().phoneCode()).isEqualTo("855");
-    assertThat(response.data().phoneNumber()).isEqualTo("12345678");
+    assertThat(response.data().email()).isEqualTo("user@example.com");
     assertThat(response.data().name()).isEqualTo("John Doe");
     assertThat(response.data().enabled()).isTrue();
     verify(hashService).hash("secret123");
   }
 
   @Test
-  void createUser_whenPhoneExists_throwsBusinessException() {
+  void createUser_whenEmailExists_throwsBusinessException() {
     UserCreateRequestDto request =
-        new UserCreateRequestDto("855", "12345678", "secret123", null, null);
-    when(userRepository.existsByPhoneCodeAndPhoneNumber("855", "12345678")).thenReturn(true);
+        new UserCreateRequestDto("user@example.com", "secret123", null, null);
+    when(userRepository.existsByEmailIgnoreCase("user@example.com")).thenReturn(true);
 
     assertThatThrownBy(() -> userService.createUser(request))
         .isInstanceOf(BusinessException.class)
-        .hasMessage("user.phoneAlreadyExists");
+        .hasMessage("user.emailAlreadyExists");
   }
 
   @Test
   void updateUser_updatesFieldsWhenUnique() {
     UUID uuid = UUID.randomUUID();
-    User existing = buildUser(uuid, "855", "12345678", true);
+    User existing = buildUser(uuid, "old@example.com", true);
     UserUpdateRequestDto request =
-        new UserUpdateRequestDto("855", "87654321", "Jane Doe", LocalDate.of(2000, 1, 2));
+        new UserUpdateRequestDto("new@example.com", "Jane Doe", LocalDate.of(2000, 1, 2));
 
     when(userRepository.findByUuid(uuid)).thenReturn(Optional.of(existing));
-    when(userRepository.existsByPhoneCodeAndPhoneNumberAndUuidNot("855", "87654321", uuid))
+    when(userRepository.existsByEmailIgnoreCaseAndUuidNot("new@example.com", uuid))
         .thenReturn(false);
     when(userRepository.save(existing)).thenReturn(existing);
     when(messageService.get("user.updated")).thenReturn("User updated successfully");
@@ -109,7 +108,7 @@ class UserServiceTest {
     ApiResponse<UserResponseDto> response = userService.updateUser(uuid, request);
 
     assertThat(response.status()).isEqualTo(200);
-    assertThat(response.data().phoneNumber()).isEqualTo("87654321");
+    assertThat(response.data().email()).isEqualTo("new@example.com");
     assertThat(response.data().name()).isEqualTo("Jane Doe");
     assertThat(response.data().dob()).isEqualTo(LocalDate.of(2000, 1, 2));
   }
@@ -117,7 +116,7 @@ class UserServiceTest {
   @Test
   void changePassword_hashesNewPassword() {
     UUID uuid = UUID.randomUUID();
-    User existing = buildUser(uuid, "855", "12345678", true);
+    User existing = buildUser(uuid, "user@example.com", true);
     when(userRepository.findByUuid(uuid)).thenReturn(Optional.of(existing));
     when(hashService.hash("newPass123")).thenReturn("new-hash");
     when(messageService.get("user.passwordChanged")).thenReturn("Password changed");
@@ -133,7 +132,7 @@ class UserServiceTest {
   @Test
   void disableAndEnableUser_togglesEnabledFlag() {
     UUID uuid = UUID.randomUUID();
-    User existing = buildUser(uuid, "855", "12345678", true);
+    User existing = buildUser(uuid, "user@example.com", true);
     when(userRepository.findByUuid(uuid)).thenReturn(Optional.of(existing));
     when(userRepository.save(existing)).thenReturn(existing);
     when(messageService.get("user.disabled")).thenReturn("Disabled");
@@ -151,7 +150,7 @@ class UserServiceTest {
     UUID uuid = UUID.randomUUID();
     Pageable pageable = PageRequest.of(0, 10);
     Page<User> page =
-        new PageImpl<>(List.of(buildUser(uuid, "855", "12345678", true)), pageable, 1);
+        new PageImpl<>(List.of(buildUser(uuid, "user@example.com", true)), pageable, 1);
     when(userRepository.findAll(pageable)).thenReturn(page);
     when(messageService.get("user.listed")).thenReturn("Listed");
 
@@ -172,12 +171,11 @@ class UserServiceTest {
         .hasMessage("user.notFound");
   }
 
-  private User buildUser(UUID uuid, String phoneCode, String phoneNumber, boolean enabled) {
+  private User buildUser(UUID uuid, String email, boolean enabled) {
     User user = new User();
     user.setId(1L);
     user.setUuid(uuid);
-    user.setPhoneCode(phoneCode);
-    user.setPhoneNumber(phoneNumber);
+    user.setEmail(email);
     user.setPassword("hashed");
     user.setEnabled(enabled);
     user.setCreatedAt(Instant.now());

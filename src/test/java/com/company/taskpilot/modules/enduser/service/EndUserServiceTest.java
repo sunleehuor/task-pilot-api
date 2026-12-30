@@ -209,8 +209,7 @@ class EndUserServiceTest {
     User user = new User();
     user.setId(99L);
     user.setUuid(uuid);
-    user.setPhoneCode("855");
-    user.setPhoneNumber("12345678");
+    user.setEmail("user@example.com");
     user.setName("John Doe");
     user.setPassword("hashed-password");
     user.setEnabled(enabled);

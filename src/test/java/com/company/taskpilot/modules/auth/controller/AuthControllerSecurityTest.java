@@ -16,6 +16,7 @@ import com.company.taskpilot.configurations.SecurityConfig;
 import com.company.taskpilot.modules.auth.dto.AuthProfileResponseDto;
 import com.company.taskpilot.modules.auth.dto.AuthTokenResponseDto;
 import com.company.taskpilot.modules.auth.service.AuthService;
+import com.company.taskpilot.modules.auth.service.EmailAuthService;
 import com.company.taskpilot.modules.systemuser.entity.SystemUser;
 import com.company.taskpilot.modules.systemuser.repository.SystemUserRepository;
 import com.company.taskpilot.modules.user.entity.User;
@@ -64,74 +65,21 @@ class AuthControllerSecurityTest {
   @Autowired private JwtService jwtService;
 
   @MockitoBean private AuthService authService;
+  @MockitoBean private EmailAuthService emailAuthService;
   @MockitoBean private SystemUserRepository systemUserRepository;
   @MockitoBean private UserRepository userRepository;
   @MockitoBean private MessageService messageService;
 
   @Test
-  void login_withoutToken_isPublicAndReturnsOk() throws Exception {
-    when(authService.login(any()))
-        .thenReturn(
-            ApiResponse.ok(
-                "Login Successful", new AuthTokenResponseDto("access", "refresh", 604800000L)));
-
+  void emailRegister_withShortName_returnsBadRequest() throws Exception {
     mockMvc
         .perform(
-            post("/api/v1/auth/login")
+            post("/api/v1/auth/email/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
                     {
-                      "phoneCode": "855",
-                      "phoneNumber": "12345678",
-                      "password": "123456"
-                    }
-                    """))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.success").value(true))
-        .andExpect(jsonPath("$.data.accessToken").value("access"))
-        .andExpect(jsonPath("$.data.refreshToken").value("refresh"))
-        .andExpect(jsonPath("$.data.expiredIn").value(604800000));
-  }
-
-  @Test
-  void register_withoutToken_isPublicAndReturnsCreated() throws Exception {
-    when(authService.register(any()))
-        .thenReturn(
-            ApiResponse.created(
-                "Registration successful",
-                new AuthTokenResponseDto("access", "refresh", 604800000L)));
-
-    mockMvc
-        .perform(
-            post("/api/v1/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """
-                    {
-                      "phoneCode": "855",
-                      "phoneNumber": "12345678",
-                      "password": "123456"
-                    }
-                    """))
-        .andExpect(status().isCreated())
-        .andExpect(jsonPath("$.success").value(true))
-        .andExpect(jsonPath("$.data.accessToken").value("access"))
-        .andExpect(jsonPath("$.data.refreshToken").value("refresh"))
-        .andExpect(jsonPath("$.data.expiredIn").value(604800000));
-  }
-
-  @Test
-  void register_withShortName_returnsBadRequest() throws Exception {
-    mockMvc
-        .perform(
-            post("/api/v1/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """
-                    {
-                      "phoneCode": "855",
-                      "phoneNumber": "12345678",
+                      "email": "user@example.com",
                       "password": "123456",
                       "name": "ab"
                     }
@@ -140,17 +88,16 @@ class AuthControllerSecurityTest {
   }
 
   @Test
-  void register_withTooLongName_returnsBadRequest() throws Exception {
+  void emailRegister_withTooLongName_returnsBadRequest() throws Exception {
     String longName = "a".repeat(51);
     mockMvc
         .perform(
-            post("/api/v1/auth/register")
+            post("/api/v1/auth/email/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
                     {
-                      "phoneCode": "855",
-                      "phoneNumber": "12345678",
+                      "email": "user@example.com",
                       "password": "123456",
                       "name": "%s"
                     }
@@ -189,15 +136,14 @@ class AuthControllerSecurityTest {
     User user = new User();
     user.setId(1L);
     user.setUuid(userUuid);
-    user.setPhoneCode("855");
-    user.setPhoneNumber("12345678");
+    user.setEmail("john@example.com");
     user.setPassword("secret-hash");
     user.setEnabled(true);
     when(userRepository.findByUuid(userUuid)).thenReturn(Optional.of(user));
 
     AuthProfileResponseDto profileDto =
         new AuthProfileResponseDto(
-            userUuid, "855", "12345678", "John Doe", null, true, Instant.now(), Instant.now());
+            userUuid, "john@example.com", "John Doe", null, true, Instant.now(), Instant.now());
     when(authService.getProfile(eq(userUuid)))
         .thenReturn(ApiResponse.ok("User profile retrieved successfully", profileDto));
 
@@ -208,8 +154,7 @@ class AuthControllerSecurityTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.success").value(true))
         .andExpect(jsonPath("$.data.uuid").value(userUuid.toString()))
-        .andExpect(jsonPath("$.data.phoneCode").value("855"))
-        .andExpect(jsonPath("$.data.phoneNumber").value("12345678"))
+        .andExpect(jsonPath("$.data.email").value("john@example.com"))
         .andExpect(jsonPath("$.data.enabled").value(true))
         .andExpect(jsonPath("$.data.password").doesNotExist())
         .andExpect(jsonPath("$.data.id").doesNotExist());
@@ -265,5 +210,111 @@ class AuthControllerSecurityTest {
     mockMvc
         .perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
         .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void emailAuthEndpoints_withoutToken_arePublic() throws Exception {
+    when(emailAuthService.register(any()))
+        .thenReturn(ApiResponse.ok("OTP has been sent to your email", null));
+    when(emailAuthService.verifyRegistrationOtp(any()))
+        .thenReturn(
+            ApiResponse.created(
+                "Registration successful",
+                new AuthTokenResponseDto("access", "refresh", 604800000L)));
+    when(emailAuthService.resendOtp(any()))
+        .thenReturn(ApiResponse.ok("A new OTP has been sent to your email", null));
+    when(emailAuthService.login(any()))
+        .thenReturn(
+            ApiResponse.ok(
+                "Login Successful", new AuthTokenResponseDto("access", "refresh", 604800000L)));
+    when(emailAuthService.forgotPassword(any()))
+        .thenReturn(ApiResponse.ok("OTP has been sent to your email", null));
+    when(emailAuthService.resetPassword(any()))
+        .thenReturn(ApiResponse.ok("Password reset successful", null));
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/email/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "email": "user@example.com",
+                      "password": "123456",
+                      "name": "John Doe"
+                    }
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.success").value(true));
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/email/register/verify")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "email": "user@example.com",
+                      "otp": "123456"
+                    }
+                    """))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.data.accessToken").value("access"));
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/email/otp/resend")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "email": "user@example.com",
+                      "purpose": "REGISTER"
+                    }
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.success").value(true));
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/email/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "email": "user@example.com",
+                      "password": "123456"
+                    }
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.accessToken").value("access"));
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/email/forgot-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "email": "user@example.com"
+                    }
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.success").value(true));
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/email/reset-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "email": "user@example.com",
+                      "otp": "123456",
+                      "newPassword": "newpassword123"
+                    }
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.success").value(true));
   }
 }

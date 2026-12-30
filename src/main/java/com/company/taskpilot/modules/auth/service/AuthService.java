@@ -2,7 +2,6 @@ package com.company.taskpilot.modules.auth.service;
 
 import com.company.taskpilot.common.exceptions.BusinessException;
 import com.company.taskpilot.common.exceptions.ResourceNotFoundException;
-import com.company.taskpilot.common.libs.HashService;
 import com.company.taskpilot.common.libs.JwtService;
 import com.company.taskpilot.common.libs.MessageService;
 import com.company.taskpilot.common.responses.ApiResponse;
@@ -11,10 +10,8 @@ import com.company.taskpilot.modules.auditlog.enums.ActorType;
 import com.company.taskpilot.modules.auditlog.enums.AuditAction;
 import com.company.taskpilot.modules.auditlog.enums.AuditModule;
 import com.company.taskpilot.modules.auditlog.service.AuditLogService;
-import com.company.taskpilot.modules.auth.dto.AuthLoginRequestDto;
 import com.company.taskpilot.modules.auth.dto.AuthProfileResponseDto;
 import com.company.taskpilot.modules.auth.dto.AuthRefreshRequestDto;
-import com.company.taskpilot.modules.auth.dto.AuthRegisterRequestDto;
 import com.company.taskpilot.modules.auth.dto.AuthTokenResponseDto;
 import com.company.taskpilot.modules.auth.mapper.AuthMapper;
 import com.company.taskpilot.modules.user.entity.User;
@@ -30,88 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
   private final JwtService jwtService;
-  private final HashService hashService;
   private final UserRepository userRepository;
   private final AuthMapper authMapper;
   private final MessageService messageService;
   private final AuditLogService auditLogService;
-
-  public ApiResponse<AuthTokenResponseDto> login(AuthLoginRequestDto payload) {
-    User user =
-        userRepository
-            .findByPhoneCodeAndPhoneNumber(payload.phoneCode(), payload.phoneNumber())
-            .orElse(null);
-
-    if (user == null || !hashService.verify(payload.password(), user.getPassword())) {
-      auditLogService.logIndependent(
-          AuditEvent.builder()
-              .userId(user != null ? user.getUuid() : null)
-              .actorType(ActorType.USER)
-              .action(AuditAction.LOGIN_FAILED)
-              .module(AuditModule.AUTH)
-              .entityType("USER")
-              .entityId(user != null ? user.getUuid().toString() : null)
-              .description("User login failed due to invalid credentials")
-              .critical(false)
-              .build());
-      throw new BusinessException(messageService.get("login.incorrectPhoneOrPassword"));
-    }
-
-    if (!user.isEnabled()) {
-      auditLogService.logIndependent(
-          AuditEvent.builder()
-              .userId(user.getUuid())
-              .actorType(ActorType.USER)
-              .action(AuditAction.LOGIN_FAILED)
-              .module(AuditModule.AUTH)
-              .entityType("USER")
-              .entityId(user.getUuid().toString())
-              .description("User login failed because account is disabled")
-              .critical(false)
-              .build());
-      throw new BusinessException(messageService.get("login.accountDisabled"));
-    }
-
-    auditLogService.logIndependent(
-        AuditEvent.builder()
-            .userId(user.getUuid())
-            .actorType(ActorType.USER)
-            .action(AuditAction.LOGIN)
-            .module(AuditModule.AUTH)
-            .entityType("USER")
-            .entityId(user.getUuid().toString())
-            .description("User logged in successfully")
-            .critical(false)
-            .build());
-
-    return ApiResponse.ok(messageService.get("login.successful"), issueTokens(user.getUuid()));
-  }
-
-  @Transactional
-  public ApiResponse<AuthTokenResponseDto> register(AuthRegisterRequestDto payload) {
-    if (userRepository.existsByPhoneCodeAndPhoneNumber(
-        payload.phoneCode(), payload.phoneNumber())) {
-      throw new BusinessException(messageService.get("user.phoneAlreadyExists"));
-    }
-
-    User user = authMapper.toEntity(payload, hashService.hash(payload.password()));
-    User savedUser = userRepository.save(user);
-
-    auditLogService.log(
-        AuditEvent.builder()
-            .userId(savedUser.getUuid())
-            .actorType(ActorType.USER)
-            .action(AuditAction.REGISTER)
-            .module(AuditModule.AUTH)
-            .entityType("USER")
-            .entityId(savedUser.getUuid().toString())
-            .newValue(authMapper.toProfileResponseDto(savedUser))
-            .description("User registered")
-            .build());
-
-    return ApiResponse.created(
-        messageService.get("auth.registerSuccessful"), issueTokens(savedUser.getUuid()));
-  }
 
   public ApiResponse<AuthTokenResponseDto> refresh(AuthRefreshRequestDto payload) {
     try {

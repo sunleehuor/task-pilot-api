@@ -17,6 +17,7 @@ import com.company.taskpilot.modules.user.entity.User;
 import com.company.taskpilot.modules.user.mapper.UserMapper;
 import com.company.taskpilot.modules.user.repository.UserRepository;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -37,14 +38,13 @@ public class UserService {
 
   @Transactional
   public ApiResponse<UserResponseDto> createUser(UserCreateRequestDto payload) {
-    if (userRepository.existsByPhoneCodeAndPhoneNumber(
-        payload.phoneCode(), payload.phoneNumber())) {
-      throw new BusinessException("user.phoneAlreadyExists");
+    String email = normalizeEmail(payload.email());
+    if (userRepository.existsByEmailIgnoreCase(email)) {
+      throw new BusinessException("user.emailAlreadyExists");
     }
 
     User user = new User();
-    user.setPhoneCode(payload.phoneCode());
-    user.setPhoneNumber(payload.phoneNumber());
+    user.setEmail(email);
     user.setName(payload.name());
     user.setPassword(hashService.hash(payload.password()));
     user.setDob(payload.dob());
@@ -67,15 +67,14 @@ public class UserService {
   @Transactional
   public ApiResponse<UserResponseDto> updateUser(UUID uuid, UserUpdateRequestDto payload) {
     User user = findUserByUuidOrThrow(uuid);
+    String email = normalizeEmail(payload.email());
 
-    if (userRepository.existsByPhoneCodeAndPhoneNumberAndUuidNot(
-        payload.phoneCode(), payload.phoneNumber(), uuid)) {
-      throw new BusinessException("user.phoneAlreadyExists");
+    if (userRepository.existsByEmailIgnoreCaseAndUuidNot(email, uuid)) {
+      throw new BusinessException("user.emailAlreadyExists");
     }
 
     UserResponseDto oldValue = userMapper.toResponseDto(user);
-    user.setPhoneCode(payload.phoneCode());
-    user.setPhoneNumber(payload.phoneNumber());
+    user.setEmail(email);
     user.setName(payload.name());
     user.setDob(payload.dob());
 
@@ -164,5 +163,9 @@ public class UserService {
     return userRepository
         .findByUuid(uuid)
         .orElseThrow(() -> new ResourceNotFoundException("user.notFound"));
+  }
+
+  private String normalizeEmail(String email) {
+    return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
   }
 }

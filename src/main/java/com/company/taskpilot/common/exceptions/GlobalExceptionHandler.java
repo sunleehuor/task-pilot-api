@@ -77,6 +77,14 @@ public class GlobalExceptionHandler {
         HttpStatus.FORBIDDEN, messageService.get("error.youDoNotHavePermissionToAccess"), request);
   }
 
+  // 500 - Temporarily closed feature/endpoint
+  @ExceptionHandler(TemporaryClosedException.class)
+  public ResponseEntity<ApiErrorResponse> handleTemporaryClosed(
+      TemporaryClosedException exception, HttpServletRequest request) {
+    return buildResponse(
+        HttpStatus.INTERNAL_SERVER_ERROR, messageService.get(exception.getMessage()), request);
+  }
+
   // 500 - Unexpected errors
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ApiErrorResponse> handleGlobalException(

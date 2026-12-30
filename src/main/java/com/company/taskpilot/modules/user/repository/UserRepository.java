@@ -10,10 +10,9 @@ import org.springframework.stereotype.Repository;
 public interface UserRepository extends JpaRepository<User, Long> {
   Optional<User> findByUuid(UUID uuid);
 
-  Optional<User> findByPhoneCodeAndPhoneNumber(String phoneCode, String phoneNumber);
+  Optional<User> findByEmailIgnoreCase(String email);
 
-  boolean existsByPhoneCodeAndPhoneNumber(String phoneCode, String phoneNumber);
+  boolean existsByEmailIgnoreCase(String email);
 
-  boolean existsByPhoneCodeAndPhoneNumberAndUuidNot(
-      String phoneCode, String phoneNumber, UUID uuid);
+  boolean existsByEmailIgnoreCaseAndUuidNot(String email, UUID uuid);
 }

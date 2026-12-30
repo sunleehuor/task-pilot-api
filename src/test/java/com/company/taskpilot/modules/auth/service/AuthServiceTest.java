@@ -2,21 +2,16 @@ package com.company.taskpilot.modules.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.company.taskpilot.common.exceptions.BusinessException;
 import com.company.taskpilot.common.exceptions.ResourceNotFoundException;
-import com.company.taskpilot.common.libs.HashService;
 import com.company.taskpilot.common.libs.JwtService;
 import com.company.taskpilot.common.libs.MessageService;
 import com.company.taskpilot.common.responses.ApiResponse;
 import com.company.taskpilot.modules.auditlog.service.AuditLogService;
-import com.company.taskpilot.modules.auth.dto.AuthLoginRequestDto;
 import com.company.taskpilot.modules.auth.dto.AuthProfileResponseDto;
 import com.company.taskpilot.modules.auth.dto.AuthRefreshRequestDto;
-import com.company.taskpilot.modules.auth.dto.AuthRegisterRequestDto;
 import com.company.taskpilot.modules.auth.dto.AuthTokenResponseDto;
 import com.company.taskpilot.modules.auth.mapper.AuthMapper;
 import com.company.taskpilot.modules.user.entity.User;
@@ -28,7 +23,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -36,7 +30,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class AuthServiceTest {
 
   @Mock private JwtService jwtService;
-  @Mock private HashService hashService;
   @Mock private UserRepository userRepository;
   @Mock private MessageService messageService;
   @Mock private AuditLogService auditLogService;
@@ -47,123 +40,7 @@ class AuthServiceTest {
   void setUp() {
     authService =
         new AuthService(
-            jwtService,
-            hashService,
-            userRepository,
-            new AuthMapper(),
-            messageService,
-            auditLogService);
-  }
-
-  @Test
-  void login_withValidCredentialsAndEnabledUser_returnsTokens() {
-    UUID uuid = UUID.randomUUID();
-    User user = buildUser(uuid, true);
-    AuthLoginRequestDto request = new AuthLoginRequestDto("855", "12345678", "123456");
-
-    when(userRepository.findByPhoneCodeAndPhoneNumber("855", "12345678"))
-        .thenReturn(Optional.of(user));
-    when(hashService.verify("123456", "hashed-password")).thenReturn(true);
-    when(jwtService.generateUserAccessToken(uuid)).thenReturn("access-token");
-    when(jwtService.generateUserRefreshToken(uuid)).thenReturn("refresh-token");
-    when(jwtService.getUserRefreshExpirationMs()).thenReturn(604800000L);
-    when(messageService.get("login.successful")).thenReturn("Login Successful");
-
-    ApiResponse<AuthTokenResponseDto> response = authService.login(request);
-
-    assertThat(response.status()).isEqualTo(200);
-    assertThat(response.message()).isEqualTo("Login Successful");
-    assertThat(response.data().accessToken()).isEqualTo("access-token");
-    assertThat(response.data().refreshToken()).isEqualTo("refresh-token");
-    assertThat(response.data().expiredIn()).isEqualTo(604800000L);
-  }
-
-  @Test
-  void login_whenUserNotFound_throwsBusinessException() {
-    AuthLoginRequestDto request = new AuthLoginRequestDto("855", "12345678", "123456");
-    when(userRepository.findByPhoneCodeAndPhoneNumber("855", "12345678"))
-        .thenReturn(Optional.empty());
-    when(messageService.get("login.incorrectPhoneOrPassword"))
-        .thenReturn("Incorrect phone number or password");
-
-    assertThatThrownBy(() -> authService.login(request))
-        .isInstanceOf(BusinessException.class)
-        .hasMessage("Incorrect phone number or password");
-  }
-
-  @Test
-  void login_whenPasswordIncorrect_throwsBusinessException() {
-    User user = buildUser(UUID.randomUUID(), true);
-    AuthLoginRequestDto request = new AuthLoginRequestDto("855", "12345678", "wrong");
-
-    when(userRepository.findByPhoneCodeAndPhoneNumber("855", "12345678"))
-        .thenReturn(Optional.of(user));
-    when(hashService.verify("wrong", "hashed-password")).thenReturn(false);
-    when(messageService.get("login.incorrectPhoneOrPassword"))
-        .thenReturn("Incorrect phone number or password");
-
-    assertThatThrownBy(() -> authService.login(request))
-        .isInstanceOf(BusinessException.class)
-        .hasMessage("Incorrect phone number or password");
-  }
-
-  @Test
-  void login_whenUserDisabled_throwsBusinessException() {
-    User user = buildUser(UUID.randomUUID(), false);
-    AuthLoginRequestDto request = new AuthLoginRequestDto("855", "12345678", "123456");
-
-    when(userRepository.findByPhoneCodeAndPhoneNumber("855", "12345678"))
-        .thenReturn(Optional.of(user));
-    when(hashService.verify("123456", "hashed-password")).thenReturn(true);
-    when(messageService.get("login.accountDisabled")).thenReturn("User account is disabled");
-
-    assertThatThrownBy(() -> authService.login(request))
-        .isInstanceOf(BusinessException.class)
-        .hasMessage("User account is disabled");
-  }
-
-  @Test
-  void register_withNewPhone_savesUserAndReturnsTokens() {
-    UUID uuid = UUID.randomUUID();
-    AuthRegisterRequestDto request =
-        new AuthRegisterRequestDto("855", "12345678", "123456", "John Doe");
-    User savedUser = buildUser(uuid, true);
-
-    when(userRepository.existsByPhoneCodeAndPhoneNumber("855", "12345678")).thenReturn(false);
-    when(hashService.hash("123456")).thenReturn("hashed-password");
-    when(userRepository.save(any(User.class))).thenReturn(savedUser);
-    when(jwtService.generateUserAccessToken(uuid)).thenReturn("access-token");
-    when(jwtService.generateUserRefreshToken(uuid)).thenReturn("refresh-token");
-    when(jwtService.getUserRefreshExpirationMs()).thenReturn(604800000L);
-    when(messageService.get("auth.registerSuccessful")).thenReturn("Registration successful");
-
-    ApiResponse<AuthTokenResponseDto> response = authService.register(request);
-
-    ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-    verify(userRepository).save(userCaptor.capture());
-    assertThat(userCaptor.getValue().getPhoneCode()).isEqualTo("855");
-    assertThat(userCaptor.getValue().getPhoneNumber()).isEqualTo("12345678");
-    assertThat(userCaptor.getValue().getName()).isEqualTo("John Doe");
-    assertThat(userCaptor.getValue().getPassword()).isEqualTo("hashed-password");
-    assertThat(userCaptor.getValue().isEnabled()).isTrue();
-
-    assertThat(response.status()).isEqualTo(201);
-    assertThat(response.message()).isEqualTo("Registration successful");
-    assertThat(response.data().accessToken()).isEqualTo("access-token");
-    assertThat(response.data().refreshToken()).isEqualTo("refresh-token");
-    assertThat(response.data().expiredIn()).isEqualTo(604800000L);
-  }
-
-  @Test
-  void register_whenPhoneAlreadyExists_throwsBusinessException() {
-    AuthRegisterRequestDto request = new AuthRegisterRequestDto("855", "12345678", "123456", null);
-    when(userRepository.existsByPhoneCodeAndPhoneNumber("855", "12345678")).thenReturn(true);
-    when(messageService.get("user.phoneAlreadyExists"))
-        .thenReturn("Phone code and phone number already exist");
-
-    assertThatThrownBy(() -> authService.register(request))
-        .isInstanceOf(BusinessException.class)
-        .hasMessage("Phone code and phone number already exist");
+            jwtService, userRepository, new AuthMapper(), messageService, auditLogService);
   }
 
   @Test
@@ -230,8 +107,7 @@ class AuthServiceTest {
     assertThat(response.status()).isEqualTo(200);
     assertThat(response.message()).isEqualTo("User profile retrieved successfully");
     assertThat(response.data().uuid()).isEqualTo(uuid);
-    assertThat(response.data().phoneCode()).isEqualTo("855");
-    assertThat(response.data().phoneNumber()).isEqualTo("12345678");
+    assertThat(response.data().email()).isEqualTo("john@example.com");
     assertThat(response.data().name()).isEqualTo("John Doe");
     assertThat(response.data().enabled()).isTrue();
   }
@@ -272,8 +148,7 @@ class AuthServiceTest {
     User user = new User();
     user.setId(99L);
     user.setUuid(uuid);
-    user.setPhoneCode("855");
-    user.setPhoneNumber("12345678");
+    user.setEmail("john@example.com");
     user.setName("John Doe");
     user.setPassword("hashed-password");
     user.setEnabled(enabled);

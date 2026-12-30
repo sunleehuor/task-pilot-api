@@ -13,8 +13,7 @@ public class UserMapper {
     }
     return new UserResponseDto(
         user.getUuid(),
-        user.getPhoneCode(),
-        user.getPhoneNumber(),
+        user.getEmail(),
         user.getName(),
         user.getDob(),
         user.isEnabled(),
