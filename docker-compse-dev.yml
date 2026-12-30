@@ -1,5 +1,29 @@
 
 services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if [ -n "$$REDIS_PASSWORD" ]; then
+          exec redis-server --requirepass "$$REDIS_PASSWORD"
+        else
+          exec redis-server
+        fi
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   postgres:
     image: postgres:18.7-alpine
     container_name: task-pilot-postgres-18
@@ -40,5 +64,8 @@ services:
 #    depends_on:
 #      postgres:
 #        condition: service_healthy
+#      redis:
+#        condition: service_healthy
 volumes:
   postgres_data:
+  redis_data:
