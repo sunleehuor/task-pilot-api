@@ -7,7 +7,7 @@ description: >-
 
 # Mapper Skill
 
-Create mappers under `src/main/java/com/company/ecommerce/modules/<module>/mapper/`.
+Create mappers under `taskpilot`.
 
 ## Conventions
 
@@ -17,7 +17,7 @@ Create mappers under `src/main/java/com/company/ecommerce/modules/<module>/mappe
   - Keep mapping logic isolated from controllers and repositories.
   - Prefer pure, null-safe mapping methods or `@Component` mappers if Spring beans are needed (MapStruct is not configured in `build.gradle`, so write explicit Java mapping methods).
   - Never map sensitive fields (e.g., `password`) into response DTOs.
-- **Reference**: `src/main/java/com/company/ecommerce/modules/systemauth/mapper/SystemAuthMapper.java`.
+- **Reference**: `taskpilot`.
 
 ## Checklist
 

@@ -64,7 +64,7 @@
     <logger name="org.hibernate.type.descriptor.sql" level="WARN"/>
 
     <springProfile name="prod,production">
-        <logger name="com.company.ecommerce" level="INFO"/>
+        <logger name="com.company.taskpilot" level="INFO"/>
         <root level="INFO">
             <appender-ref ref="CONSOLE_JSON"/>
             <appender-ref ref="FILE_JSON"/>
@@ -72,7 +72,7 @@
     </springProfile>
 
     <springProfile name="!prod &amp; !production">
-        <logger name="com.company.ecommerce" level="DEBUG"/>
+        <logger name="com.company.taskpilot" level="DEBUG"/>
         <root level="INFO">
             <appender-ref ref="CONSOLE_DEV"/>
             <appender-ref ref="FILE_JSON"/>

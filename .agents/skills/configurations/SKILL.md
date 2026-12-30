@@ -2,13 +2,13 @@
 name: configurations
 description: >-
   Guide for Spring @Configuration classes and EnvironmentPostProcessors under
-  com.company.ecommerce.configurations. Use when modifying OpenAPI/Swagger,
+  com.company.taskpilot.configurations. Use when modifying OpenAPI/Swagger,
   security beans, CORS, or environment-based configuration.
 ---
 
 # Configurations Skill
 
-Application-wide configuration classes live under `src/main/java/com/company/ecommerce/configurations/`:
+Application-wide configuration classes live under `taskpilot`:
 
 - `OpenApiConfig.java`: Configures OpenAPI metadata and `bearerAuth` JWT security scheme; enabled when `springdoc.swagger-ui.enabled` is `true` (default `matchIfMissing = true`).
 - `SecurityConfig.java`: Configures stateless `SecurityFilterChain` with `PublicEndpointRequestMatcher` (`@Public` endpoints) and `JwtAuthenticationFilter`, plus `static @Bean` `PasswordEncoder` (`BCryptPasswordEncoder`) and `SecretKey` (`Keys.hmacShaKeyFor(...)`).

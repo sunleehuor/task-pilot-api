@@ -1,6 +1,6 @@
 # Ecommerce Backend
 
-Spring Boot REST API backend for an e-commerce platform (`com.company.ecommerce`), featuring modular domain packages, stateless dual-context JWT authentication (customer users vs. system users), role-based access control (RBAC), Flyway database migrations, OpenAPI/Swagger documentation, and English/Khmer internationalization (`en`, `km`).
+Spring Boot REST API backend for an e-commerce platform (`taskpilot`), featuring modular domain packages, stateless dual-context JWT authentication (customer users vs. system users), role-based access control (RBAC), Flyway database migrations, OpenAPI/Swagger documentation, and English/Khmer internationalization (`en`, `km`).
 
 ## Tech Stack
 
@@ -97,7 +97,7 @@ When running in non-production environments, Swagger UI is available at `http://
 
 ## Core Packages & Top-Level Folders
 
-### `com.company.ecommerce.common`
+### `taskpilot`
 Shared cross-module building blocks:
 - **`annotations/`**:
   - `security/Public.java`: Marks controller classes or handler methods as publicly accessible without JWT authentication.
@@ -113,7 +113,7 @@ Shared cross-module building blocks:
 - **`responses/`**: `ApiResponse<T>` (`ok`, `created`, `fromPage`), `ApiErrorResponse`, and `ApiErrorResponseWriter` for consistent JSON envelopes.
 - **`seeds/`**: `Seeder` contract and `DatabaseSeeder` (`CommandLineRunner` active when `app.seeder.enabled=true`).
 
-### `com.company.ecommerce.configurations`
+### `taskpilot`
 Spring Boot configuration classes:
 - `SecurityConfig`: Stateless security filter chain, BCrypt `PasswordEncoder`, public route matching, Swagger/actuator access, and 401/403 handlers.
 - `JwtProperties`: Binds `jwt.system.*` and `jwt.user.*` configuration properties.
@@ -122,7 +122,7 @@ Spring Boot configuration classes:
 - `LocaleConfig` & `WebConfig`: Configures locale resolution (`en` default, `km` supported) and MVC argument resolvers.
 - `CorsConfig`: Configures Cross-Origin Resource Sharing rules.
 
-### `com.company.ecommerce.security`
+### `taskpilot`
 Request-level security components:
 - **`filters/JwtAuthenticationFilter`**: `OncePerRequestFilter` that skips `@Public` routes and authenticates Bearer JWTs (or `access_token` cookies for system routes when `system_user_jwt_from_server=true`). Uses system JWT keys for `/api/*/system/**` and user JWT keys for all other protected endpoints.
 - **`matchers/PublicEndpointRequestMatcher`**: Inspects Spring MVC handler mappings for `@Public` annotations.
@@ -143,7 +143,7 @@ Request-level security components:
 
 ---
 
-## Feature Modules (`com.company.ecommerce.modules`)
+## Feature Modules (`taskpilot`)
 
 Each domain module follows a layered structure (`controller/`, `dto/`, `entity/`, `mapper/`, `repository/`, `service/`, and optionally `enums/`, `seeder/`).
 

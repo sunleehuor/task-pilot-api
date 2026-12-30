@@ -7,7 +7,7 @@ description: >-
 
 # DTO Skill
 
-Create request and response DTOs under `src/main/java/com/company/ecommerce/modules/<module>/dto/`.
+Create request and response DTOs under `taskpilot`.
 
 ## Conventions
 
@@ -17,8 +17,8 @@ Create request and response DTOs under `src/main/java/com/company/ecommerce/modu
 - **OpenAPI**: Annotate the record and its components with `@Schema(description = "...", example = "...")` from `io.swagger.v3.oas.annotations.media.Schema`.
 - **Validation**: Annotate request DTO components with `jakarta.validation.constraints.*` (`@NotBlank`, `@NotNull`, `@Size`, etc.) with clear error messages.
 - **References**:
-  - `src/main/java/com/company/ecommerce/modules/systemauth/dto/SystemUserLoginRequestDto.java`
-  - `src/main/java/com/company/ecommerce/modules/systemauth/dto/SystemUserLoginResponseDto.java`
+  - `taskpilot`
+  - `taskpilot`
 
 ## Checklist
 

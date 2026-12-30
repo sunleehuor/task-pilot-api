@@ -7,12 +7,12 @@ description: >-
 
 # Seeder Skill
 
-Create database seeders under `src/main/java/com/company/ecommerce/modules/<module>/seeder/`.
+Create database seeders under `taskpilot`.
 
 ## Conventions
 
 - **Package**: `com.company.ecommerce.modules.<module>.seeder`
-- **Interface**: Implement `com.company.ecommerce.common.seeds.Seeder`.
+- **Interface**: Implement `taskpilot`.
 - **Annotations**:
   - `@Component`
   - `@RequiredArgsConstructor`
@@ -21,9 +21,9 @@ Create database seeders under `src/main/java/com/company/ecommerce/modules/<modu
 - **Idempotency**: Always check existence (e.g., `existsBy...`) before inserting so repeated runs do not duplicate data or fail unique constraints.
 - **Execution Control**: `DatabaseSeeder` runs all `Seeder` beans on startup only when `app.seeder.enabled=true`.
 - **References**:
-  - `src/main/java/com/company/ecommerce/common/seeds/Seeder.java`
-  - `src/main/java/com/company/ecommerce/common/seeds/DatabaseSeeder.java`
-  - `src/main/java/com/company/ecommerce/modules/systemuser/seeder/SystemUserSeeder.java`
+  - `taskpilot`
+  - `taskpilot`
+  - `taskpilot`
 
 ## Checklist
 

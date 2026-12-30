@@ -8,7 +8,7 @@ description: >-
 
 # Controller Skill
 
-Create REST controllers under `src/main/java/com/company/ecommerce/modules/<module>/controller/`.
+Create REST controllers under `taskpilot`.
 
 ## Conventions
 
@@ -20,12 +20,12 @@ Create REST controllers under `src/main/java/com/company/ecommerce/modules/<modu
   - `@Tag(name = "...", description = "...")` for Swagger/OpenAPI grouping
 - **Endpoints**:
   - Validate request bodies with `@Valid @RequestBody`.
-  - Document endpoints with `@Operation(...)` and `@ApiResponses(...)` (using `@io.swagger.v3.oas.annotations.responses.ApiResponse` to avoid name collision with `com.company.ecommerce.common.responses.ApiResponse`), referencing `ApiErrorResponse.class` for error schemas.
+  - Document endpoints with `@Operation(...)` and `@ApiResponses(...)` (using `@io.swagger.v3.oas.annotations.responses.ApiResponse` to avoid name collision with `taskpilot`), referencing `ApiErrorResponse.class` for error schemas.
   - Return `com.company.ecommerce.common.responses.ApiResponse<T>`.
-- **Reference**: `src/main/java/com/company/ecommerce/modules/systemauth/controller/SystemAuthController.java`.
+- **Reference**: `taskpilot`.
 
 ## Checklist
 
 1. Keep controllers thin; delegate all business logic to the module's `@Service`.
-2. If the endpoint should be public, annotate the controller class or handler method with `@Public` (`com.company.ecommerce.common.annotations.security.Public`); otherwise it requires JWT auth by default.
+2. If the endpoint should be public, annotate the controller class or handler method with `@Public` (`taskpilot`); otherwise it requires JWT auth by default.
 3. Run `./gradlew spotlessApply` and `./gradlew spotlessCheck` after editing.

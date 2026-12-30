@@ -2,13 +2,13 @@
 name: common
 description: >-
   Guide for working with shared cross-module utilities, exceptions, responses,
-  and seeding contracts under com.company.ecommerce.common. Use when adding
+  and seeding contracts under com.company.taskpilot.common. Use when adding
   shared helpers, exception types, or response wrappers.
 ---
 
 # Common Skill
 
-Shared cross-module code lives under `src/main/java/com/company/ecommerce/common/`:
+Shared cross-module code lives under `taskpilot`:
 
 - `exceptions/`: `BusinessException`, `ResourceNotFoundException`, `GlobalExceptionHandler`
 - `libs/`: `HashService`, `JwtService`

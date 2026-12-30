@@ -7,7 +7,7 @@ description: >-
 
 # Repository Skill
 
-Create repositories under `src/main/java/com/company/ecommerce/modules/<module>/repository/`.
+Create repositories under `taskpilot`.
 
 ## Conventions
 
@@ -17,7 +17,7 @@ Create repositories under `src/main/java/com/company/ecommerce/modules/<module>/
 - **Common Lookup Methods**:
   - `Optional<Entity> findByUuid(UUID uuid);`
   - Domain-specific lookups returning `Optional<Entity>` and `existsBy...` boolean checks.
-- **Reference**: `src/main/java/com/company/ecommerce/modules/systemuser/repository/SystemUserRepository.java`.
+- **Reference**: `taskpilot`.
 
 ## Checklist
 

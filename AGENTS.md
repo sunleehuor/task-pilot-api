@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Project rules, architecture overview, and conventions for **ecommerce** (`com.company.ecommerce`).
+Project rules, architecture overview, and conventions for **ecommerce** (`taskpilot`).
 
 ## Tech Stack
 

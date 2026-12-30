@@ -12,9 +12,9 @@ Internationalization uses YAML message bundles loaded by `YamlMessageSource` and
 
 ## Locations
 
-- `src/main/java/com/company/ecommerce/common/i18n/YamlMessageSource.java`
-- `src/main/java/com/company/ecommerce/common/libs/MessageService.java`
-- `src/main/java/com/company/ecommerce/configurations/LocaleConfig.java`
+- `taskpilot`
+- `taskpilot`
+- `taskpilot`
 - `src/main/resources/i18n/messages_en.yml` (default: `en`)
 - `src/main/resources/i18n/messages_km.yml` (Khmer: `km`)
 
@@ -25,7 +25,7 @@ Internationalization uses YAML message bundles loaded by `YamlMessageSource` and
   - Keep keys identical across `messages_en.yml` and `messages_km.yml` using hierarchical dot-compatible YAML keys (e.g., `login.successful`).
   - Use UTF-8 encoding for all `.yml` files.
 - **Resolving Messages**:
-  - Inject `MessageService` (from `com.company.ecommerce.common.libs`) and call `messageService.get("your.key")` (or `messageService.get("your.key", arg1, ...)`), which automatically uses `LocaleContextHolder.getLocale()`.
+  - Inject `MessageService` (from `taskpilot`) and call `messageService.get("your.key")` (or `messageService.get("your.key", arg1, ...)`), which automatically uses `LocaleContextHolder.getLocale()`.
   - Never hardcode a `Locale` (such as `Locale.of("km")`) in services or controllers.
 - **MessageSource Implementation**:
   - `YamlMessageSource` extends `AbstractMessageSource` because Spring's `ReloadableResourceBundleMessageSource` only loads `.properties` and `.xml` files, not `.yml`.

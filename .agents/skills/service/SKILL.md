@@ -8,7 +8,7 @@ description: >-
 
 # Service Skill
 
-Create service classes under `src/main/java/com/company/ecommerce/modules/<module>/service/`.
+Create service classes under `taskpilot`.
 
 ## Conventions
 
@@ -19,8 +19,8 @@ Create service classes under `src/main/java/com/company/ecommerce/modules/<modul
   - `BusinessException` (400)
   - Avoid catching `ResourceNotFoundException` / `BusinessException` and re-wrapping them into a generic `BusinessException` unless intentional, as `GlobalExceptionHandler` already maps each to its proper HTTP status.
 - **Responses**: Return `ApiResponse<T>` (`ApiResponse.ok(...)`, `ApiResponse.created(...)`, `ApiResponse.fromPage(...)`).
-- **Shared Utilities**: Reuse `HashService` and `JwtService` from `com.company.ecommerce.common.libs`.
-- **Reference**: `src/main/java/com/company/ecommerce/modules/systemauth/service/SystemAuthService.java`.
+- **Shared Utilities**: Reuse `HashService` and `JwtService` from `taskpilot`.
+- **Reference**: `taskpilot`.
 
 ## Checklist
 

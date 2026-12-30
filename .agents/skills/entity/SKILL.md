@@ -8,7 +8,7 @@ description: >-
 
 # Entity Skill
 
-Create JPA entities under `src/main/java/com/company/ecommerce/modules/<module>/entity/`.
+Create JPA entities under `taskpilot`.
 
 ## Conventions
 
@@ -18,7 +18,7 @@ Create JPA entities under `src/main/java/com/company/ecommerce/modules/<module>/
   - `@Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;`
   - `@Column(name = "uuid", nullable = false, unique = true, updatable = false, insertable = false) private UUID uuid;` (DB default `gen_random_uuid()`).
 - **Columns**: Use explicit `@Column(...)` constraints (`nullable`, `unique`, `length`) matching the Flyway SQL schema.
-- **Reference**: `src/main/java/com/company/ecommerce/modules/systemuser/entity/SystemUser.java`.
+- **Reference**: `taskpilot`.
 
 ## Checklist
 
