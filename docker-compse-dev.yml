@@ -1,0 +1,44 @@
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: postgres-18
+    restart: unless-stopped
+    shm_size: 1gb
+    stop_grace_period: 60s
+
+    environment:
+      POSTGRES_DB: ${DB_NAME:-app_db}
+      POSTGRES_USER: ${DB_USERNAME:-app_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${DB_USERNAME:-app_user}", "-d", "${DB_NAME:-app_db}", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spring-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      # Persists your Tomcat access logs outside the container
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  postgres_data:

@@ -1,0 +1,98 @@
+login:
+  successful: "Login Successful"
+  incorrectUsernameOrPassword: "Incorrect username or password"
+  incorrectPhoneOrPassword: "Incorrect phone number or password"
+  accountDisabled: "User account is disabled"
+  refreshSuccessful: "Token refreshed successfully"
+  invalidRefreshToken: "Invalid or expired refresh token"
+
+auth:
+  registerSuccessful: "Registration successful"
+  incorrectOldPassword: "Old password is incorrect"
+
+validation:
+  username:
+    required: "Username is required"
+    size: "Username must be between {min} to {max} characters"
+  password:
+    required: "Password is required"
+    min: "Password must be at least {min} characters"
+  refreshToken:
+    required: "Refresh token is required"
+  phoneCode:
+    required: "Phone code is required"
+    size: "Phone code must be between {min} to {max} characters"
+    unsupported: "Phone code is not supported"
+  phoneNumber:
+    required: "Phone number is required"
+    size: "Phone number must be between {min} to {max} characters"
+    digits: "Phone number must contain only digits"
+  dob:
+    past: "Date of birth must be in the past"
+  name:
+    size: "Name must be between {min} to {max} characters"
+  roleName:
+    required: "Role name is required"
+    size: "Role name must not exceed {max} characters"
+  roleDescription:
+    size: "Role description must not exceed {max} characters"
+  permissionUuids:
+    required: "Permission UUID list is required"
+  permissionUuid:
+    required: "Permission UUID must not be null"
+  roleUuid:
+    required: "Role UUID is required"
+
+role:
+  created: "Role created successfully"
+  updated: "Role updated successfully"
+  deleted: "Role deleted successfully"
+  listed: "Roles retrieved successfully"
+  fetched: "Role retrieved successfully"
+  permissionsAssigned: "Role permissions updated successfully"
+  notFound: "Role not found"
+  nameAlreadyExists: "Role name already exists"
+
+permission:
+  listed: "Permissions retrieved successfully"
+  notFound: "One or more permissions were not found"
+
+user:
+  created: "User created successfully"
+  updated: "User updated successfully"
+  passwordChanged: "User password changed successfully"
+  disabled: "User disabled successfully"
+  enabled: "User enabled successfully"
+  listed: "Users retrieved successfully"
+  fetched: "User retrieved successfully"
+  profileFetched: "User profile retrieved successfully"
+  notFound: "User not found"
+  phoneAlreadyExists: "Phone code and phone number already exist"
+
+systemUser:
+  created: "System user created successfully"
+  updated: "System user updated successfully"
+  passwordChanged: "System user password changed successfully"
+  disabled: "System user disabled successfully"
+  enabled: "System user enabled successfully"
+  deleted: "System user deleted successfully"
+  listed: "System users retrieved successfully"
+  fetched: "System user retrieved successfully"
+  profileFetched: "System user profile retrieved successfully"
+  notFound: "System user not found"
+  usernameAlreadyExists: "System user username already exists"
+  cannotModifyAdmin: "Super admin account cannot be modified"
+  cannotDeleteAdmin: "Super admin account cannot be deleted"
+  cannotDisableSelf: "You cannot disable your own account"
+  cannotDeleteSelf: "You cannot delete your own account"
+
+auditLog:
+  listed: "Audit logs retrieved successfully"
+  fetched: "Audit log retrieved successfully"
+  notFound: "Audit log not found"
+  invalidDateRange: "Start date must be before or equal to end date"
+
+error:
+  unexpected: "An unexpected error occurred."
+  youDoNotHavePermissionToAccess: "You do not have permission to access this resource."
+  authenticationIsRequiredOrTokenInvalid: "Authentication is required or your access token is invalid."

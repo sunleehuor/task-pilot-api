@@ -1,0 +1,2 @@
+ALTER TABLE system_users
+    ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE;
