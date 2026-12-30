@@ -8,8 +8,8 @@ import java.util.UUID;
 @Schema(description = "Response payload representing a user")
 public record UserResponseDto(
     @Schema(description = "Public user UUID") UUID uuid,
-    @Schema(description = "Phone country code", example = "855") String phoneCode,
-    @Schema(description = "Phone number", example = "12345678") String phoneNumber,
+    @Schema(description = "User email address", example = "user@example.com", nullable = true)
+        String email,
     @Schema(description = "User display name", example = "John Doe", nullable = true) String name,
     @Schema(description = "Date of birth", example = "1998-05-15", nullable = true) LocalDate dob,
     @Schema(description = "Whether the user account is enabled", example = "true") boolean enabled,

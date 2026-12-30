@@ -13,8 +13,7 @@ public class EndUserMapper {
     }
     return new EndUserProfileResponseDto(
         user.getUuid(),
-        user.getPhoneCode(),
-        user.getPhoneNumber(),
+        user.getEmail(),
         user.getName(),
         user.getDob(),
         user.isEnabled(),

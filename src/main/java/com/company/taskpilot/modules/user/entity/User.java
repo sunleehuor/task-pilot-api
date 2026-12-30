@@ -11,12 +11,7 @@ import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
-@Table(
-    name = "users",
-    uniqueConstraints =
-        @UniqueConstraint(
-            name = "uk_users_phone_code_phone_number",
-            columnNames = {"phone_code", "phone_number"}))
+@Table(name = "users")
 @Getter
 @Setter
 public class User {
@@ -28,11 +23,8 @@ public class User {
   @Column(name = "uuid", nullable = false, unique = true, updatable = false, insertable = false)
   private UUID uuid;
 
-  @Column(name = "phone_number", nullable = false, length = 12)
-  private String phoneNumber;
-
-  @Column(name = "phone_code", nullable = false, length = 3)
-  private String phoneCode = "855";
+  @Column(name = "email", unique = true, length = 255)
+  private String email;
 
   @Column(name = "name", length = 50)
   private String name;

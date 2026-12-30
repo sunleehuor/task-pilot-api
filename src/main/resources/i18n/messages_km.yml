@@ -2,6 +2,7 @@ login:
   successful: "ការចូលបានជោគជ័យ"
   incorrectUsernameOrPassword: "ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ"
   incorrectPhoneOrPassword: "លេខទូរស័ព្ទ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ"
+  incorrectEmailOrPassword: "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ"
   accountDisabled: "គណនីអ្នកប្រើប្រាស់ត្រូវបានបិទដំណើរការ"
   refreshSuccessful: "បន្តសុពលភាពថូខឹនបានជោគជ័យ"
   invalidRefreshToken: "ថូខឹនបន្តសុពលភាពមិនត្រឹមត្រូវ ឬផុតកំណត់"
@@ -9,8 +10,25 @@ login:
 auth:
   registerSuccessful: "ការចុះឈ្មោះបានជោគជ័យ"
   incorrectOldPassword: "ពាក្យសម្ងាត់ចាស់មិនត្រឹមត្រូវ"
+  otpSent: "លេខកូដ OTP ត្រូវបានផ្ញើទៅកាន់អ៊ីមែលរបស់អ្នក"
+  otpResent: "លេខកូដ OTP ថ្មីត្រូវបានផ្ញើទៅកាន់អ៊ីមែលរបស់អ្នក"
+  invalidOrExpiredOtp: "លេខកូដ OTP មិនត្រឹមត្រូវ ឬផុតកំណត់"
+  registrationSessionExpired: "សម័យចុះឈ្មោះបានផុតកំណត់ សូមចុះឈ្មោះម្តងទៀត"
+  passwordResetSuccessful: "កំណត់ពាក្យសម្ងាត់ឡើងវិញបានជោគជ័យ"
+  otpEmailSubject: "លេខកូដ OTP ផ្ទៀងផ្ទាត់របស់អ្នក"
+  forgotPasswordOtpEmailSubject: "លេខកូដ OTP កំណត់ពាក្យសម្ងាត់ឡើងវិញរបស់អ្នក"
+  otpEmailBody: "លេខកូដផ្ទៀងផ្ទាត់ 6 ខ្ទង់របស់អ្នកគឺ៖ {0}។ លេខកូដនេះផុតកំណត់ក្នុងរយៈពេល 60 វិនាទី។"
 
 validation:
+  email:
+    required: "ទាមទារអ៊ីមែល"
+    invalid: "អ៊ីមែលត្រូវតែជាអាសយដ្ឋានអ៊ីមែលត្រឹមត្រូវ"
+    size: "អ៊ីមែលមិនត្រូវលើសពី {max} តួអក្សរទេ"
+  otp:
+    required: "ទាមទារលេខកូដ OTP"
+    format: "លេខកូដ OTP ត្រូវតែជាលេខ 6 ខ្ទង់"
+  otpPurpose:
+    required: "ទាមទារគោលបំណង OTP"
   username:
     required: "ទាមទារឈ្មោះអ្នកប្រើប្រាស់"
     size: "ឈ្មោះអ្នកប្រើប្រាស់ត្រូវមានចន្លោះពី {min} ដល់ {max} តួអក្សរ"
@@ -68,6 +86,7 @@ user:
   profileFetched: "ទាញយកព័ត៌មានអ្នកប្រើប្រាស់បានជោគជ័យ"
   notFound: "រកមិនឃើញអ្នកប្រើប្រាស់ទេ"
   phoneAlreadyExists: "លេខកូដ និងលេខទូរស័ព្ទនេះមានរួចហើយ"
+  emailAlreadyExists: "អាសយដ្ឋានអ៊ីមែលនេះមានរួចហើយ"
 
 systemUser:
   created: "បង្កើតអ្នកប្រើប្រាស់ប្រព័ន្ធបានជោគជ័យ"
@@ -93,6 +112,7 @@ auditLog:
   invalidDateRange: "កាលបរិច្ឆេទចាប់ផ្តើមត្រូវតែមុន ឬស្មើនឹងកាលបរិច្ឆេទបញ្ចប់"
 
 error:
+  temporaryClosed: "ត្រូវបានបិទជាបណ្តោះអាសន្ន"
   unexpected: "មានបញ្ហាមិនបានរំពឹងទុកបានកើតឡើង។"
   youDoNotHavePermissionToAccess: "អ្នកមិនមានសិទ្ធិចូលប្រើប្រាស់ធនធាននេះទេ។"
   authenticationIsRequiredOrTokenInvalid: "តម្រូវឱ្យមានការផ្ទៀងផ្ទាត់ ឬសញ្ញាសម្ងាត់សម្រាប់ការចូលប្រើ (access token) របស់អ្នកមិនត្រឹមត្រូវទេ។"

@@ -1,21 +1,16 @@
 package com.company.taskpilot.modules.auth.mapper;
 
 import com.company.taskpilot.modules.auth.dto.AuthProfileResponseDto;
-import com.company.taskpilot.modules.auth.dto.AuthRegisterRequestDto;
 import com.company.taskpilot.modules.user.entity.User;
 import org.springframework.stereotype.Component;
 
 @Component
 public class AuthMapper {
 
-  public User toEntity(AuthRegisterRequestDto payload, String encodedPassword) {
-    if (payload == null) {
-      return null;
-    }
+  public User toEmailEntity(String email, String encodedPassword, String name) {
     User user = new User();
-    user.setPhoneCode(payload.phoneCode());
-    user.setPhoneNumber(payload.phoneNumber());
-    user.setName(payload.name());
+    user.setEmail(email);
+    user.setName(name);
     user.setPassword(encodedPassword);
     user.setEnabled(true);
     return user;
@@ -27,8 +22,7 @@ public class AuthMapper {
     }
     return new AuthProfileResponseDto(
         user.getUuid(),
-        user.getPhoneCode(),
-        user.getPhoneNumber(),
+        user.getEmail(),
         user.getName(),
         user.getDob(),
         user.isEnabled(),

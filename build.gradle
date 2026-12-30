@@ -56,6 +56,9 @@ dependencies {
 
 	// Required for Lettuce connection pooling
 	implementation 'org.apache.commons:commons-pool2'
+
+	// Mail
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
 }
 
 tasks.named('test') {

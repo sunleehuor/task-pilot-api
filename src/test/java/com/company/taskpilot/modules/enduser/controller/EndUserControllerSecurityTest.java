@@ -170,7 +170,7 @@ class EndUserControllerSecurityTest {
     LocalDate dob = LocalDate.of(1998, 5, 15);
     EndUserProfileResponseDto profileDto =
         new EndUserProfileResponseDto(
-            userUuid, "855", "12345678", "Jane Doe", dob, true, Instant.now(), Instant.now());
+            userUuid, "jane@example.com", "Jane Doe", dob, true, Instant.now(), Instant.now());
     when(endUserService.updateProfile(eq(userUuid), any()))
         .thenReturn(ApiResponse.ok("User updated successfully", profileDto));
 
@@ -206,7 +206,7 @@ class EndUserControllerSecurityTest {
 
     EndUserProfileResponseDto profileDto =
         new EndUserProfileResponseDto(
-            userUuid, "855", "12345678", null, null, true, Instant.now(), Instant.now());
+            userUuid, "jane@example.com", null, null, true, Instant.now(), Instant.now());
     when(endUserService.updateProfile(eq(userUuid), any()))
         .thenReturn(ApiResponse.ok("User updated successfully", profileDto));
 
@@ -338,8 +338,7 @@ class EndUserControllerSecurityTest {
     User user = new User();
     user.setId(1L);
     user.setUuid(uuid);
-    user.setPhoneCode("855");
-    user.setPhoneNumber("12345678");
+    user.setEmail("user@example.com");
     user.setPassword("secret-hash");
     user.setEnabled(enabled);
     return user;

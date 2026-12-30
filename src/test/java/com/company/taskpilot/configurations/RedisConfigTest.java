@@ -6,6 +6,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.data.redis.RedisConnectionFailureException;
@@ -13,6 +15,8 @@ import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.JdkSerializationRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializer;
+import org.springframework.data.redis.serializer.SerializationException;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 class RedisConfigTest {
@@ -59,5 +63,22 @@ class RedisConfigTest {
     ApplicationRunner runner = redisConfig.redisConnectionCheck(connectionFactory);
 
     assertThatThrownBy(() -> runner.run(null)).isInstanceOf(RedisConnectionFailureException.class);
+  }
+
+  @Test
+  void jsonValueSerializer_roundTripsHashMapButRejectsImmutableMap() {
+    RedisConnectionFactory connectionFactory = mock(RedisConnectionFactory.class);
+    RedisTemplate<String, Object> template = redisConfig.redisTemplate(connectionFactory);
+    @SuppressWarnings("unchecked")
+    RedisSerializer<Object> serializer = (RedisSerializer<Object>) template.getValueSerializer();
+
+    Map<String, String> hashMap = new HashMap<>();
+    hashMap.put("otp", "654321");
+    byte[] serializedHashMap = serializer.serialize(hashMap);
+    assertThat(serializer.deserialize(serializedHashMap)).isEqualTo(hashMap);
+
+    byte[] serializedImmutableMap = serializer.serialize(Map.of("otp", "654321"));
+    assertThatThrownBy(() -> serializer.deserialize(serializedImmutableMap))
+        .isInstanceOf(SerializationException.class);
   }
 }

@@ -2,6 +2,7 @@ login:
   successful: "Login Successful"
   incorrectUsernameOrPassword: "Incorrect username or password"
   incorrectPhoneOrPassword: "Incorrect phone number or password"
+  incorrectEmailOrPassword: "Incorrect email or password"
   accountDisabled: "User account is disabled"
   refreshSuccessful: "Token refreshed successfully"
   invalidRefreshToken: "Invalid or expired refresh token"
@@ -9,8 +10,25 @@ login:
 auth:
   registerSuccessful: "Registration successful"
   incorrectOldPassword: "Old password is incorrect"
+  otpSent: "OTP has been sent to your email"
+  otpResent: "A new OTP has been sent to your email"
+  invalidOrExpiredOtp: "Invalid or expired OTP"
+  registrationSessionExpired: "Registration session expired. Please register again"
+  passwordResetSuccessful: "Password reset successful"
+  otpEmailSubject: "Your verification OTP"
+  forgotPasswordOtpEmailSubject: "Your password reset OTP"
+  otpEmailBody: "Your 6-digit verification code is: {0}. This code expires in 60 seconds."
 
 validation:
+  email:
+    required: "Email is required"
+    invalid: "Email must be a valid email address"
+    size: "Email must not exceed {max} characters"
+  otp:
+    required: "OTP is required"
+    format: "OTP must be a 6-digit number"
+  otpPurpose:
+    required: "OTP purpose is required"
   username:
     required: "Username is required"
     size: "Username must be between {min} to {max} characters"
@@ -68,6 +86,7 @@ user:
   profileFetched: "User profile retrieved successfully"
   notFound: "User not found"
   phoneAlreadyExists: "Phone code and phone number already exist"
+  emailAlreadyExists: "Email address already exists"
 
 systemUser:
   created: "System user created successfully"
@@ -93,6 +112,7 @@ auditLog:
   invalidDateRange: "Start date must be before or equal to end date"
 
 error:
+  temporaryClosed: "Temporarily closed"
   unexpected: "An unexpected error occurred."
   youDoNotHavePermissionToAccess: "You do not have permission to access this resource."
   authenticationIsRequiredOrTokenInvalid: "Authentication is required or your access token is invalid."
